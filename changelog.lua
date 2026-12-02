@@ -93,4 +93,8 @@ return {
     "Metadata Sync: filter out non‑book files and add relevant prompts."
     "Book Sync: Swap Root Directory and Parent Directory Buttons in Upload/Download Dialog Folder Quick‑Navigation Row",
 },
+["1.4.9"] = {
+    "Merge: merge the picked words and the questions in annotationsviewer",
+    "Merge: M.merge_missing takes over a key that only the cloud side has",
+},
 }
