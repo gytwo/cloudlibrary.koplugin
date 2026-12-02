@@ -10,6 +10,8 @@ local SYNC_FIELDS = {
     "summary",
     "stats",
     "bookmarks",
+    "annotationsviewer_cloze",
+    "annotationsviewer_question",
 }
 
 function M.merge(local_path, cloud_path)
@@ -68,10 +70,26 @@ function M.merge(local_path, cloud_path)
     M.merge_progress(local_data, cloud_data)
     M.merge_stats(local_data, cloud_data)
     M.merge_summary(local_data, cloud_data)
+    M.merge_review(local_data, cloud_data, "annotationsviewer_cloze")
+    M.merge_review(local_data, cloud_data, "annotationsviewer_question")
+    M.merge_missing(local_data, cloud_data)
     
     local_data.last_merged = os.date("%Y-%m-%d %H:%M:%S")
     
     return local_data
+end
+
+-- Every key the merge above does not decide on its own is kept from the local file ("the merge
+-- works on the local copy"). That left a key the local file does not have at all out: a setting
+-- made on the other device (a font, a margin, anything the plugin does not merge itself) never
+-- reached this one. A key that is only on the cloud side is taken over here; a key on both sides
+-- is left exactly as the merge above decided it, and a key only local stays as it is.
+function M.merge_missing(local_data, cloud_data)
+    for key, value in pairs(cloud_data) do
+        if local_data[key] == nil then
+            local_data[key] = value
+        end
+    end
 end
 
 function M.override_merge(local_path, cloud_path)
@@ -327,6 +345,38 @@ function M.merge_summary(local_data, cloud_data)
     end
     
     local_data.summary = summary
+end
+
+-- Merges one of the review tables the annotations viewer keeps in a book's settings:
+--   [ "2026-11-27 23:49:06|/body/DocFragment[53]/..." ] = { when = "...", val = {...} }
+-- The key is the annotation's datetime plus its position, so the same annotation has the same key
+-- on both devices. `when` is when the reader last edited that entry, which is what decides which
+-- side wins when both have the same key: the later one. Entries written before the timestamp
+-- existed have no `when` and count as older than any that has one.
+-- Both sides may have nothing at all for this book (nothing picked for it yet): then there is
+-- nothing to do, and nothing is written.
+function M.merge_review(local_data, cloud_data, field)
+    local local_tbl = local_data[field]
+    local cloud_tbl = cloud_data[field]
+    if type(local_tbl) ~= "table" and type(cloud_tbl) ~= "table" then
+        return
+    end
+    if type(local_tbl) ~= "table" then local_tbl = {} end
+    if type(cloud_tbl) ~= "table" then cloud_tbl = {} end
+
+    local function when_of(entry)
+        if type(entry) == "table" and type(entry.when) == "string" then return entry.when end
+        return "" -- no timestamp: older than any entry that has one
+    end
+
+    for key, value in pairs(cloud_tbl) do
+        local mine = local_tbl[key]
+        if mine == nil or when_of(value) > when_of(mine) then
+            local_tbl[key] = value
+        end
+    end
+
+    if next(local_tbl) then local_data[field] = local_tbl end
 end
 
 return M
