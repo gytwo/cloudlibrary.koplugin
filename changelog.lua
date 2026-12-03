@@ -64,13 +64,13 @@ return {
     "Add auto WiFi prompt and retry for network-dependent operations",
     "Optimize cloud book dialog refresh logic for better K3/e-ink experience",
     "Wrap page navigation for K3/e-ink devices",
-    "Display release notes when new version is found"
+    "Display release notes when new version is found",
     "Improved Chinese translations",
 },
 ["1.4.5"] = {
     "Integrate with Bookshelf: batch operations now auto-enter Bookshelf selection mode and retrieve selected books",
     "Fix garbled text when truncating Chinese folder paths in cloud book dialog navigation",
-    "Optimization: Repaint the progress bar once a second on non-touch Kindles to improve download progress feedback"
+    "Optimization: Repaint the progress bar once a second on non-touch Kindles to improve download progress feedback",
     "Improved Chinese translations",
 },
 ["1.4.6"] = {
@@ -90,7 +90,7 @@ return {
     "Excluded_dir: Fix the issue where auto-sync excluded directories were not persisted",
     "Progress merge: fix incorrect farthest progress selection due to cross-length xpointer comparison",
     "Book_sync: Postpone is_supported_book check, allow all files for upload/download with different upload‑naming branches",
-    "Metadata Sync: filter out non‑book files and add relevant prompts."
+    "Metadata Sync: filter out non‑book files and add relevant prompts.",
     "Book Sync: Swap Root Directory and Parent Directory Buttons in Upload/Download Dialog Folder Quick‑Navigation Row",
 },
 ["1.4.9"] = {

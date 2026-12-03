@@ -17,6 +17,7 @@ else
 end
 
 local logger = require("logger")
+local util = require("util")
 local UIManager = require("ui/uimanager")
 local Notification = require("ui/widget/notification")
 local ConfirmBox = require("ui/widget/confirmbox")
@@ -647,7 +648,7 @@ function ManualSync:processSelectedFiles(is_upload, is_merge, selected_files)
     if is_upload then
         action_text = _("upload")
     else
-        action_text = is_merge and _("download‑merge") or _("download‑overwrite")
+        action_text = is_merge and _("download-merge") or _("download-overwrite")
     end
     local incomplete_count = 0
     if is_upload and self.auto_sync and self.auto_sync._incomplete then
