@@ -23,6 +23,7 @@ local logger = require("logger")
 local lfs = require("libs/libkoreader-lfs")
 local DataStorage = require("datastorage")
 local NetworkMgr = require("ui/network/manager")
+local CS = dofile(_plugin_dir .. "settings.lua")
 local UIManager = require("ui/uimanager")
 local Notification = require("ui/widget/notification")
 local ConfirmBox = require("ui/widget/confirmbox")
@@ -53,7 +54,7 @@ end
 
 local function get_book_server()
     local json = require("json")
-    local settings = G_reader_settings:readSetting("cloud_library_plugin", {})
+    local settings = CS.table()
     local book_cloud_dir = settings.book_cloud_dir
     
     if book_cloud_dir and book_cloud_dir ~= "" then
@@ -78,7 +79,7 @@ end
 
 function M.get_metadata_server()
     local json = require("json")
-    local server_json = G_reader_settings:readSetting("cloud_server_object")
+    local server_json = CS.get("server")
     if not server_json then
         return nil
     end
@@ -136,7 +137,6 @@ local function webdav_list_folder_paged(server, folder_path, include_folders)
         util.urlDecode(webdav_url:match("^https?://[^/]*(.*)$") or webdav_url))
 
     local data = [[<?xml version="1.0"?><a:propfind xmlns:a="DAV:"><a:prop><a:resourcetype/><a:getcontentlength/><a:getlastmodified/></a:prop></a:propfind>]]
-    local show_unsupported = G_reader_settings:isTrue("show_unsupported")
 
     local all_items = {}
     local next_mk = nil
@@ -181,7 +181,6 @@ local function webdav_list_folder_paged(server, folder_path, include_folders)
                 local is_not_collection = item:find("<[^:]*:resourcetype%s*/>") or
                                           item:find("<[^:]*:resourcetype>%s*</[^:]*:resourcetype>")
                 if is_not_collection then
-                    --if show_unsupported or DocumentRegistry:hasProvider(item_name) then
                     -- 全部放行，只要它是文件，就允许同步
                     if true then
                         local file_size = tonumber(item:match("<[^:]*:getcontentlength[^>]*>(%d+)</[^:]*:getcontentlength>"))
@@ -391,7 +390,7 @@ function M.write_batch_book_log(results, action)
     
     utils.write_log(log_path, content)
     
-    local settings = G_reader_settings:readSetting("cloud_library_plugin", {})
+    local settings = CS.table()
     if settings.sync_log_enabled then
         pcall(function()
             local sync_log = dofile(_plugin_dir .. "sync_log.lua")
@@ -521,7 +520,7 @@ end
 function M.download_book(cloud_filename, target_dir, show_msg, progress_callback)
     show_msg = (show_msg == nil) or show_msg
     
-    local settings = G_reader_settings:readSetting("cloud_library_plugin", {})
+    local settings = CS.table()
     local download_dir = target_dir or settings.book_download_dir
     if not download_dir or download_dir == "" then
         if show_msg then show_notification(_("Please set book download directory in settings first"), 3) end
@@ -731,7 +730,7 @@ function M.batch_delete_books(book_names, settings)
             
             if settings then
                 settings.last_sync = os.date("%Y-%m-%d %H:%M:%S") .. " (" .. _("Book sync") .. "-" .. _("Batch delete") .. ")"
-                G_reader_settings:saveSetting("cloud_library_plugin", settings)
+                CS.save(settings)
             end
             
             local msg = string.format(_("Delete completed: %d success, %d failed"), #results.success, #results.failed)
@@ -859,7 +858,7 @@ function M.show_cloud_book_dialog(callback, plugin, retry)
     end
 
     -- ===== Read settings =====
-    local settings = G_reader_settings:readSetting("cloud_library_plugin", {})
+    local settings = CS.table()
     
     -- ===== Current path =====
     local current_path = server.url
@@ -985,7 +984,7 @@ function M.show_cloud_book_dialog(callback, plugin, retry)
         settings.book_cloud_address = server.address
         settings.book_cloud_username = server.username
         settings.book_cloud_password = server.password
-        G_reader_settings:saveSetting("cloud_library_plugin", settings)
+        CS.save(settings)
         -- Update server.url so delete_cloud_book uses the new path
         server.url = current_path
         
@@ -1437,7 +1436,7 @@ function M.show_cloud_book_dialog(callback, plugin, retry)
                             ok_text = _("Delete"),
                             cancel_text = _("Cancel"),
                             ok_callback = function()
-                                local settings = G_reader_settings:readSetting("cloud_library_plugin", {})
+                                local settings = CS.table()
                                 M.batch_delete_books(selected_names, settings)
                             end
                         })
@@ -1725,7 +1724,7 @@ function M.batchUploadBooks(selected_books, naming_mode, settings, plugin)
             progress_dialog:close()
             M.write_batch_book_log(results, "upload")
             settings.last_sync = os.date("%Y-%m-%d %H:%M:%S") .. " (" .. _("Book sync") .. "-" .. _("Batch upload") .. ")"
-            G_reader_settings:saveSetting(plugin.plugin_id, settings)
+            CS.save(settings)
             
             local msg = string.format(_("Upload completed: %d success, %d failed"), #results.success, #results.failed)
             UIManager:show(Notification:new{ text = msg, timeout = 2 })
@@ -1842,7 +1841,7 @@ function M.batchDownloadBooks(books, settings, plugin)
             progress_dialog:close()
             M.write_batch_book_log(results, "download")
             settings.last_sync = os.date("%Y-%m-%d %H:%M:%S") .. " (" .. _("Book sync") .. "-" .. _("Batch download") .. ")"
-            G_reader_settings:saveSetting(plugin.plugin_id, settings)
+            CS.save(settings)
             
             local msg = string.format(_("Download completed: %d success, %d failed, %d skipped"), 
                 #results.success, #results.failed, #results.skipped)

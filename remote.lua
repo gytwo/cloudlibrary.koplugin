@@ -20,6 +20,7 @@ local json = require("json")
 local InfoMessage = require("ui/widget/infomessage")
 local Notification = require("ui/widget/notification")
 local ConfirmBox = require("ui/widget/confirmbox")
+local CS = dofile(_plugin_dir .. "settings.lua")
 local UIManager = require("ui/uimanager")
 local util = require("util")
 local lfs = require("libs/libkoreader-lfs")
@@ -180,7 +181,7 @@ function M.get_cloud_filename(book, naming_mode)
 end
 
 function M.get_server()
-    local server_json = G_reader_settings:readSetting("cloud_server_object")
+    local server_json = CS.get("server")
     if not server_json then
         return nil
     end
@@ -188,21 +189,13 @@ function M.get_server()
 end
 
 function M.save_server_settings(server)
-    G_reader_settings:saveSetting("cloud_server_object", json.encode(server))
-    G_reader_settings:saveSetting("cloud_download_dir", server.url)
-    G_reader_settings:saveSetting("cloud_provider_type", server.type)
+    CS.set("server", json.encode(server))
+    CS.set("cloud_download_dir", server.url)
+    CS.set("cloud_provider_type", server.type)
     UIManager:show(InfoMessage:new{
         text = string.format(_("Cloud storage configured:\n%s"), server.url),
         timeout = 3
     })
-end
-
-function M.get_book_cloud_dir()
-    return G_reader_settings:readSetting("cloud_book_dir")
-end
-
-function M.set_book_cloud_dir(dir)
-    G_reader_settings:saveSetting("cloud_book_dir", dir)
 end
 
 local function get_plugin()
@@ -214,7 +207,7 @@ local function get_plugin()
 end
 
 function M.is_json_upload_enabled()
-    local settings = G_reader_settings:readSetting("cloud_library_plugin", {})
+    local settings = CS.table()
     return settings.upload_json == true
 end
 
@@ -422,7 +415,7 @@ function M.convert_metadata_to_json_with_notemark(lua_path)
 end
 
 function M.upload_dual_format(server, lua_path, lua_filename, book)
-    local settings = G_reader_settings:readSetting("cloud_library_plugin", {})
+    local settings = CS.table()
     local use_notemark = settings.use_notemark_format == true
     
     local json_tmp_path
@@ -578,7 +571,7 @@ function M.download_book(book, naming_mode, progress_callback)
         if plugin and plugin.auto_sync then
             plugin.auto_sync:setSkipUpload(true)
         end
-        G_reader_settings:saveSetting("cloudlibrary_skip_auto_download", true)
+        CS.set("skip_auto_download", true)
         current_ui:saveSettings()
         current_ui.tearing_down = true
         current_ui:onClose()
@@ -644,7 +637,7 @@ function M.download_book(book, naming_mode, progress_callback)
         return false, ERROR_TYPES.UNKNOWN_ERROR
     end
     
-    local settings = G_reader_settings:readSetting("cloud_library_plugin", {})
+    local settings = CS.table()
     local keep_local_settings = settings.override_keep_local_settings == true
     
     local merged_data
@@ -690,7 +683,7 @@ function M.download_book_merge(book, naming_mode, progress_callback)
         if plugin and plugin.auto_sync then
             plugin.auto_sync:setSkipUpload(true)
         end
-        G_reader_settings:saveSetting("cloudlibrary_skip_auto_download", true)
+        CS.set("skip_auto_download", true)
         current_ui:saveSettings()
         current_ui.tearing_down = true
         current_ui:onClose()
@@ -831,7 +824,7 @@ function M.download_book_before_open(book, naming_mode)
     
     if type(code) == "number" and code == 200 then
         if lfs.attributes(downloaded_file, "mode") then
-            local settings = G_reader_settings:readSetting("cloud_library_plugin", {})
+            local settings = CS.table()
             local keep_local_settings = settings.override_keep_local_settings == true
             
             local merged_data

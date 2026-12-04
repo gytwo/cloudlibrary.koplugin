@@ -20,6 +20,7 @@ else
 end
 
 local logger = require("logger")
+local CS = dofile(_plugin_dir .. "settings.lua")
 local UIManager = require("ui/uimanager")
 local Notification = require("ui/widget/notification")
 local ConfirmBox = require("ui/widget/confirmbox")
@@ -70,12 +71,12 @@ local current_source = nil
 
 -- 保存用户选择的更新源到设置
 local function save_selected_source(source_key)
-    G_reader_settings:saveSetting("cloudlibrary_update_source", source_key)
+    CS.set("update_source", source_key)
 end
 
 -- 获取用户保存的更新源key
 local function get_saved_source_key()
-    local saved = G_reader_settings:readSetting("cloudlibrary_update_source")
+    local saved = CS.get("update_source")
     if saved == "github_prerelease" then
         return "github_prerelease"
     elseif saved == "gitee_latest" then

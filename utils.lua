@@ -1,3 +1,6 @@
+-- 用 dofile 而不是 require("settings")：package.loaded 里已经有别人注册的同名模块，
+-- require 会直接拿到那一个，而不是本插件的 settings.lua。
+local CS = dofile((debug.getinfo(1, "S").source:match("^@(.+/)") or "./") .. "settings.lua")
 local reader_order = require("ui/elements/reader_menu_order")
 local UIManager = require("ui/uimanager")
 local InfoMessage = require("ui/widget/infomessage")
@@ -108,11 +111,11 @@ function M.get_device_name()
 end
 
 function M.get_device_id()
-    local id = G_reader_settings:readSetting("cloudlibrary_device_id")
+    local id = CS.get("device_id")
     if not id then
         math.randomseed(os.time())
         id = string.format("%08x", math.random(0xffffffff))
-        G_reader_settings:saveSetting("cloudlibrary_device_id", id)
+        CS.set("device_id", id)
     end
     return id
 end

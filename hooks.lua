@@ -17,6 +17,7 @@ else
 end
 
 local logger = require("logger")
+local CS = dofile(_plugin_dir .. "settings.lua")
 local UIManager = require("ui/uimanager")
 local Notification = require("ui/widget/notification")
 local lfs = require("libs/libkoreader-lfs")
@@ -120,10 +121,10 @@ function Hooks:hookOnReaderReady()
             file = args[2]
         end
         
-        local skip_download = G_reader_settings:readSetting("cloudlibrary_skip_auto_download", false)
+        local skip_download = CS.get("skip_auto_download", false)
         
         if skip_download then
-            G_reader_settings:saveSetting("cloudlibrary_skip_auto_download", false)
+            CS.set("skip_auto_download", false)
         else
             local should = self_auto_sync:shouldDownload("open")
             

@@ -96,5 +96,6 @@ return {
 ["1.4.9"] = {
     "Merge: merge the picked words and the questions in annotationsviewer",
     "Merge: M.merge_missing takes over a key that only the cloud side has",
+    "Settings moved to settings/cloudlibrary.lua, stored flat; existing settings are migrated automatically",
 },
 }

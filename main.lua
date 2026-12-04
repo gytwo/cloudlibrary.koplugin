@@ -27,6 +27,7 @@ i18n.install()
 
 local WidgetContainer = require("ui/widget/container/widgetcontainer")
 local Dispatcher = require("dispatcher")
+local CS = dofile(_plugin_dir .. "settings.lua")
 local UIManager = require("ui/uimanager")
 local TextViewer = require("ui/widget/textviewer")
 local Device = require("device")
@@ -81,7 +82,7 @@ function CloudLibraryPlugin:init()
     utils.insert_after_statistics(self.plugin_id)
     self:onDispatcherRegisterActions()
     
-    self.settings = G_reader_settings:readSetting(self.plugin_id, self.default_settings)
+    self.settings = CS.table(self.default_settings)
     
     local AutoSync = dofile(_plugin_dir .. "auto_sync.lua")
     local ManualSync = dofile(_plugin_dir .. "manual_sync.lua")
@@ -112,7 +113,7 @@ function CloudLibraryPlugin:init()
     self.hooks:hookOnClose()
     self.hooks:hookOnSuspend()
 
-    G_reader_settings:saveSetting("cloudlibrary_skip_auto_download", false)
+    CS.set("skip_auto_download", false)
     
      -- ===== 长按书籍菜单：上传元数据 / 下载元数据 / 上传书籍 =====
     local function register_fm_button()
@@ -357,7 +358,7 @@ function CloudLibraryPlugin:buildSettingsMenu()
                     end,
                     callback = function()
                         self.settings.manual_download_mode = "override"
-                        G_reader_settings:saveSetting(self.plugin_id, self.settings)
+                        CS.save(self.settings)
                         utils.show_msg(_("Metadata download mode (manual): Overwrite"))
                     end
                 },
@@ -368,7 +369,7 @@ function CloudLibraryPlugin:buildSettingsMenu()
                     end,
                     callback = function()
                         self.settings.manual_download_mode = "merge"
-                        G_reader_settings:saveSetting(self.plugin_id, self.settings)
+                        CS.save(self.settings)
                         utils.show_msg(_("Metadata download mode (manual): Merge"))
                     end
                 },
@@ -395,7 +396,7 @@ function CloudLibraryPlugin:buildSettingsMenu()
                             self.settings.upload_json = true
                             self.settings.use_notemark_format = false
                         end
-                        G_reader_settings:saveSetting(self.plugin_id, self.settings)
+                        CS.save(self.settings)
                         utils.show_msg(self.settings.upload_json and _("Enabled: Original format") or _("Disabled: Additional JSON backup"))
                     end
                 },
@@ -413,7 +414,7 @@ function CloudLibraryPlugin:buildSettingsMenu()
                             self.settings.upload_json = true
                             self.settings.use_notemark_format = true
                         end
-                        G_reader_settings:saveSetting(self.plugin_id, self.settings)
+                        CS.save(self.settings)
                         utils.show_msg(self.settings.upload_json and _("Enabled: NoteMarkData format") or _("Disabled: Additional JSON backup"))
                     end
                 },
@@ -427,7 +428,7 @@ function CloudLibraryPlugin:buildSettingsMenu()
             help_text = _("When enabled: Keep local font, margin settings when overwriting, only sync annotations and progress"),
             callback = function()
                 self.settings.override_keep_local_settings = not self.settings.override_keep_local_settings
-                G_reader_settings:saveSetting(self.plugin_id, self.settings)
+                CS.save(self.settings)
                 utils.show_msg(self.settings.override_keep_local_settings and 
                     _("Enabled: Keep local document settings when overwriting") or 
                     _("Disabled: Fully use cloud file when overwriting"))
@@ -441,7 +442,7 @@ function CloudLibraryPlugin:buildSettingsMenu()
             help_text = _("When enabled: Automatically upload local sync logs to cloud or merge cloud logs locally"),
             callback = function()
                 self.settings.sync_log_enabled = not self.settings.sync_log_enabled
-                G_reader_settings:saveSetting(self.plugin_id, self.settings)
+                CS.save(self.settings)
                 
                 if self.settings.sync_log_enabled then
                     local sync_log = dofile(_plugin_dir .. "sync_log.lua")
@@ -521,7 +522,7 @@ function CloudLibraryPlugin:chooseBookCloudDir()
         self.settings.book_cloud_address = server.address
         self.settings.book_cloud_username = server.username
         self.settings.book_cloud_password = server.password
-        G_reader_settings:saveSetting(self.plugin_id, self.settings)
+        CS.save(self.settings)
     end
     
     UIManager:show(sync_service)
@@ -546,7 +547,7 @@ function CloudLibraryPlugin:addExcludeDir()
                 end
                 table.insert(exclude_dirs, path)
                 self_ref.settings.exclude_dirs = exclude_dirs
-                G_reader_settings:saveSetting(self_ref.plugin_id, self_ref.settings)
+                CS.save(self_ref.settings)
                 utils.show_msg(string.format(_("Excluded directory added: %s"), path))
             end
         end,
@@ -575,7 +576,7 @@ function CloudLibraryPlugin:removeExcludeDir(index)
         ok_callback = function()
             table.remove(exclude_dirs, index)
             self_ref.settings.exclude_dirs = exclude_dirs
-            G_reader_settings:saveSetting(self_ref.plugin_id, self_ref.settings)
+            CS.save(self_ref.settings)
         end,
     })
 end
@@ -628,7 +629,7 @@ function CloudLibraryPlugin:buildNamingModeMenu()
                     callback = function()
                         self.settings.metadata_naming_mode = "filename"
                         utils.show_msg(_("Metadata naming: Filename"))
-                        G_reader_settings:saveSetting(self.plugin_id, self.settings)
+                        CS.save(self.settings)
                     end
                 },
                 {
@@ -639,7 +640,7 @@ function CloudLibraryPlugin:buildNamingModeMenu()
                     callback = function()
                         self.settings.metadata_naming_mode = "metadata"
                         utils.show_msg(_("Metadata naming: Book title"))
-                        G_reader_settings:saveSetting(self.plugin_id, self.settings)
+                        CS.save(self.settings)
                     end
                 },
                 {
@@ -650,7 +651,7 @@ function CloudLibraryPlugin:buildNamingModeMenu()
                     callback = function()
                         self.settings.metadata_naming_mode = "title_author"
                         utils.show_msg(_("Metadata naming: Title_Author"))
-                        G_reader_settings:saveSetting(self.plugin_id, self.settings)
+                        CS.save(self.settings)
                     end
                 },
             },
@@ -666,7 +667,7 @@ function CloudLibraryPlugin:buildNamingModeMenu()
                     callback = function()
                         self.settings.book_naming_mode = "filename"
                         utils.show_msg(_("Book naming: Filename"))
-                        G_reader_settings:saveSetting(self.plugin_id, self.settings)
+                        CS.save(self.settings)
                     end
                 },
                 {
@@ -677,7 +678,7 @@ function CloudLibraryPlugin:buildNamingModeMenu()
                     callback = function()
                         self.settings.book_naming_mode = "title"
                         utils.show_msg(_("Book naming: Book title"))
-                        G_reader_settings:saveSetting(self.plugin_id, self.settings)
+                        CS.save(self.settings)
                     end
                 },
                 {
@@ -688,7 +689,7 @@ function CloudLibraryPlugin:buildNamingModeMenu()
                     callback = function()
                         self.settings.book_naming_mode = "title_author"
                         utils.show_msg(_("Book naming: Title_Author"))
-                        G_reader_settings:saveSetting(self.plugin_id, self.settings)
+                        CS.save(self.settings)
                     end
                 },
             },
@@ -705,7 +706,7 @@ function CloudLibraryPlugin:chooseBookLocalDir()
         onConfirm = function(path)
             if path and path ~= "" then
                 self.settings.book_download_dir = path
-                G_reader_settings:saveSetting(self.plugin_id, self.settings)
+                CS.save(self.settings)
                 UIManager:show(Notification:new{
                     text = string.format(_("Book download directory set: %s"), path),
                     timeout = 2
@@ -731,7 +732,7 @@ function CloudLibraryPlugin:buildMetadataSyncMenu()
                     text = _("Overwrite"),
                     callback = function()
                         self.settings.manual_download_mode = "override"
-                        G_reader_settings:saveSetting(self.plugin_id, self.settings)
+                        CS.save(self.settings)
                         self.manual_sync:syncCurrentBook(false)
                     end
                 },
@@ -739,7 +740,7 @@ function CloudLibraryPlugin:buildMetadataSyncMenu()
                     text = _("Merge"),
                     callback = function()
                         self.settings.manual_download_mode = "merge"
-                        G_reader_settings:saveSetting(self.plugin_id, self.settings)
+                        CS.save(self.settings)
                         self.manual_sync:syncCurrentBookMerge()
                     end
                 },
@@ -906,7 +907,7 @@ function CloudLibraryPlugin:buildAutoSyncMenu()
                             self.settings.auto_download_mode = "override"
                         end
                         self:updateAutoSyncSettings()
-                        G_reader_settings:saveSetting(self.plugin_id, self.settings)
+                        CS.save(self.settings)
                         local utils = dofile(_plugin_dir .. "utils.lua")
                         utils.show_msg(self.settings.auto_download_on_open and self.settings.auto_download_mode == "override" and 
                             _("Enabled: Auto download when opening book (Overwrite)") or _("Disabled: Auto download when opening book (Overwrite)"))
@@ -925,7 +926,7 @@ function CloudLibraryPlugin:buildAutoSyncMenu()
                             self.settings.auto_download_mode = "merge"
                         end
                         self:updateAutoSyncSettings()
-                        G_reader_settings:saveSetting(self.plugin_id, self.settings)
+                        CS.save(self.settings)
                         local utils = dofile(_plugin_dir .. "utils.lua")
                         utils.show_msg(self.settings.auto_download_on_open and self.settings.auto_download_mode == "merge" and 
                             _("Enabled: Auto download when opening book (Merge)") or _("Disabled: Auto download when opening book (Merge)"))
@@ -954,7 +955,7 @@ function CloudLibraryPlugin:buildAutoSyncMenu()
             end,
             callback = function()
                 self.settings.auto_sync_notify = not self.settings.auto_sync_notify
-                G_reader_settings:saveSetting(self.plugin_id, self.settings)
+                CS.save(self.settings)
                 utils.show_msg(self.settings.auto_sync_notify and _("Enabled: Auto sync notifications") or _("Disabled: Auto sync notifications"))
             end,
         },
@@ -984,7 +985,7 @@ function CloudLibraryPlugin:updateAutoSyncSettings()
     
     self.settings.auto_sync_enabled = has_upload or has_download
     
-    G_reader_settings:saveSetting(self.plugin_id, self.settings)
+    CS.save(self.settings)
 end
 
 function CloudLibraryPlugin:checkAutoUploadRisk()
@@ -1009,7 +1010,7 @@ function CloudLibraryPlugin:checkAutoUploadRisk()
             self.settings.auto_download_on_open = true
             self.settings.auto_download_mode = "merge"
             self:updateAutoSyncSettings()
-            G_reader_settings:saveSetting(self.plugin_id, self.settings)
+            CS.save(self.settings)
             if is_reading then
                 self.manual_sync:syncCurrentBookMerge()
             end
@@ -1555,7 +1556,7 @@ function CloudLibraryPlugin:showSettingsDialog()
             callback = function()
                 self.settings.auto_upload_on_annotate = not self.settings.auto_upload_on_annotate
                 self:updateAutoSyncSettings()
-                G_reader_settings:saveSetting(self.plugin_id, self.settings)
+                CS.save(self.settings)
                 rebuildAndShow()
                 if self.settings.auto_upload_on_annotate then
                     self:checkAutoUploadRisk()
@@ -1572,7 +1573,7 @@ function CloudLibraryPlugin:showSettingsDialog()
             callback = function()
                 self.settings.auto_upload_on_close = not self.settings.auto_upload_on_close
                 self:updateAutoSyncSettings()
-                G_reader_settings:saveSetting(self.plugin_id, self.settings)
+                CS.save(self.settings)
                 rebuildAndShow()
                 if self.settings.auto_upload_on_close then
                     self:checkAutoUploadRisk()
@@ -1589,7 +1590,7 @@ function CloudLibraryPlugin:showSettingsDialog()
             callback = function()
                 self.settings.auto_upload_on_suspend = not self.settings.auto_upload_on_suspend
                 self:updateAutoSyncSettings()
-                G_reader_settings:saveSetting(self.plugin_id, self.settings)
+                CS.save(self.settings)
                 rebuildAndShow()
                 if self.settings.auto_upload_on_suspend then
                     self:checkAutoUploadRisk()
@@ -1614,7 +1615,7 @@ function CloudLibraryPlugin:showSettingsDialog()
                     self.settings.auto_download_mode = "override"
                 end
                 self:updateAutoSyncSettings()
-                G_reader_settings:saveSetting(self.plugin_id, self.settings)
+                CS.save(self.settings)
                 rebuildAndShow()
             end
         }
@@ -1634,7 +1635,7 @@ function CloudLibraryPlugin:showSettingsDialog()
                     self.settings.auto_download_mode = "merge"
                 end
                 self:updateAutoSyncSettings()
-                G_reader_settings:saveSetting(self.plugin_id, self.settings)
+                CS.save(self.settings)
                 rebuildAndShow()
             end
         }
@@ -1676,7 +1677,7 @@ function CloudLibraryPlugin:showSettingsDialog()
                     self.settings.upload_json = true
                     self.settings.use_notemark_format = false
                 end
-                G_reader_settings:saveSetting(self.plugin_id, self.settings)
+                CS.save(self.settings)
                 rebuildAndShow()
             end
         }
@@ -1695,7 +1696,7 @@ function CloudLibraryPlugin:showSettingsDialog()
                     self.settings.upload_json = true
                     self.settings.use_notemark_format = true
                 end
-                G_reader_settings:saveSetting(self.plugin_id, self.settings)
+                CS.save(self.settings)
                 rebuildAndShow()
             end
         }
@@ -1710,7 +1711,7 @@ function CloudLibraryPlugin:showSettingsDialog()
             end,
             callback = function()
                 self.settings.override_keep_local_settings = not self.settings.override_keep_local_settings
-                G_reader_settings:saveSetting(self.plugin_id, self.settings)
+                CS.save(self.settings)
                 rebuildAndShow()
             end
         }
@@ -1723,7 +1724,7 @@ function CloudLibraryPlugin:showSettingsDialog()
             end,
             callback = function()
                 self.settings.sync_log_enabled = not self.settings.sync_log_enabled
-                G_reader_settings:saveSetting(self.plugin_id, self.settings)
+                CS.save(self.settings)
                 if self.settings.sync_log_enabled then
                     local sync_log = dofile(_plugin_dir .. "sync_log.lua")
                     sync_log.sync_log()
@@ -1740,7 +1741,7 @@ function CloudLibraryPlugin:showSettingsDialog()
             end,
             callback = function()
                 self.settings.auto_sync_notify = not self.settings.auto_sync_notify
-                G_reader_settings:saveSetting(self.plugin_id, self.settings)
+                CS.save(self.settings)
                 rebuildAndShow()
             end
         }
@@ -1827,7 +1828,7 @@ function CloudLibraryPlugin:showMetadataNamingModeDialog()
                 text = (current_mode == "filename" and "✓ " or "  ") .. _("Use Filename"),
                 callback = function()
                     self.settings.metadata_naming_mode = "filename"
-                    G_reader_settings:saveSetting(self.plugin_id, self.settings)
+                    CS.save(self.settings)
                     local utils = dofile(_plugin_dir .. "utils.lua")
                     utils.show_msg(_("Metadata naming: Filename"))
                     if dialog then
@@ -1841,7 +1842,7 @@ function CloudLibraryPlugin:showMetadataNamingModeDialog()
                 text = (current_mode == "metadata" and "✓ " or "  ") .. _("Use Book Title (default)"),
                 callback = function()
                     self.settings.metadata_naming_mode = "metadata"
-                    G_reader_settings:saveSetting(self.plugin_id, self.settings)
+                    CS.save(self.settings)
                     local utils = dofile(_plugin_dir .. "utils.lua")
                     utils.show_msg(_("Metadata naming: Book title"))
                     if dialog then
@@ -1855,7 +1856,7 @@ function CloudLibraryPlugin:showMetadataNamingModeDialog()
                 text = (current_mode == "title_author" and "✓ " or "  ") .. _("Use Title_Author"),
                 callback = function()
                     self.settings.metadata_naming_mode = "title_author"
-                    G_reader_settings:saveSetting(self.plugin_id, self.settings)
+                    CS.save(self.settings)
                     local utils = dofile(_plugin_dir .. "utils.lua")
                     utils.show_msg(_("Metadata naming: Title_Author"))
                     if dialog then
@@ -1901,7 +1902,7 @@ function CloudLibraryPlugin:showBookNamingModeDialog()
                 text = (current_mode == "filename" and "✓ " or "  ") .. _("Use Filename"),
                 callback = function()
                     self.settings.book_naming_mode = "filename"
-                    G_reader_settings:saveSetting(self.plugin_id, self.settings)
+                    CS.save(self.settings)
                     local utils = dofile(_plugin_dir .. "utils.lua")
                     utils.show_msg(_("Book naming: Filename"))
                     if dialog then
@@ -1915,7 +1916,7 @@ function CloudLibraryPlugin:showBookNamingModeDialog()
                 text = (current_mode == "title" and "✓ " or "  ") .. _("Use Book Title (default)"),
                 callback = function()
                     self.settings.book_naming_mode = "title"
-                    G_reader_settings:saveSetting(self.plugin_id, self.settings)
+                    CS.save(self.settings)
                     local utils = dofile(_plugin_dir .. "utils.lua")
                     utils.show_msg(_("Book naming: Book title"))
                     if dialog then
@@ -1929,7 +1930,7 @@ function CloudLibraryPlugin:showBookNamingModeDialog()
                 text = (current_mode == "title_author" and "✓ " or "  ") .. _("Use Title_Author"),
                 callback = function()
                     self.settings.book_naming_mode = "title_author"
-                    G_reader_settings:saveSetting(self.plugin_id, self.settings)
+                    CS.save(self.settings)
                     local utils = dofile(_plugin_dir .. "utils.lua")
                     utils.show_msg(_("Book naming: Title_Author"))
                     if dialog then
@@ -1976,7 +1977,7 @@ function CloudLibraryPlugin:showManualDownloadModeDialog()
                 text = (current_mode == "override" and "✓ " or "  ") .. _("Overwrite"),
                 callback = function()
                     self.settings.manual_download_mode = "override"
-                    G_reader_settings:saveSetting(self.plugin_id, self.settings)
+                    CS.save(self.settings)
                     local utils = dofile(_plugin_dir .. "utils.lua")
                     utils.show_msg(_("Metadata download mode (manual): Overwrite"))
                     if dialog then
@@ -1990,7 +1991,7 @@ function CloudLibraryPlugin:showManualDownloadModeDialog()
                 text = (current_mode == "merge" and "✓ " or "  ") .. _("Merge"),
                 callback = function()
                     self.settings.manual_download_mode = "merge"
-                    G_reader_settings:saveSetting(self.plugin_id, self.settings)
+                    CS.save(self.settings)
                     local utils = dofile(_plugin_dir .. "utils.lua")
                     utils.show_msg(_("Metadata download mode (manual): Merge"))
                     if dialog then
@@ -2160,7 +2161,7 @@ function CloudLibraryPlugin:toggleAutoSyncQuick()
         self.settings.auto_download_mode = "merge"
         
         self:updateAutoSyncSettings()
-        G_reader_settings:saveSetting(self.plugin_id, self.settings)
+        CS.save(self.settings)
         
         local utils = dofile(_plugin_dir .. "utils.lua")
         utils.show_msg(_("Cloud Library: All auto sync disabled"))
@@ -2172,7 +2173,7 @@ function CloudLibraryPlugin:toggleAutoSyncQuick()
         self.settings.auto_download_mode = "merge"
         
         self:updateAutoSyncSettings()
-        G_reader_settings:saveSetting(self.plugin_id, self.settings)
+        CS.save(self.settings)
         
         local utils = dofile(_plugin_dir .. "utils.lua")
         utils.show_msg(_("Cloud Library: Worry-Free Sync Mode enabled (auto upload on close/suspend + auto download merge on open)"))

@@ -18,6 +18,7 @@ end
 
 local logger = require("logger")
 local util = require("util")
+local CS = dofile(_plugin_dir .. "settings.lua")
 local UIManager = require("ui/uimanager")
 local Notification = require("ui/widget/notification")
 local ConfirmBox = require("ui/widget/confirmbox")
@@ -304,7 +305,7 @@ function ManualSync:doSyncCurrentBook(is_upload, file, metadata_file)
     -- Close current book if open
     if is_currently_open then
         self.auto_sync:setSkipUpload(true)
-        G_reader_settings:saveSetting("cloudlibrary_skip_auto_download", true)
+        CS.set("skip_auto_download", true)
         current_ui:saveSettings()
         current_ui.tearing_down = true
         current_ui:onClose()
@@ -313,7 +314,7 @@ function ManualSync:doSyncCurrentBook(is_upload, file, metadata_file)
     -- Merge or override metadata
     local Merger = dofile(_plugin_dir .. "merge.lua")
     local merged_data
-    local settings = G_reader_settings:readSetting("cloud_library_plugin", {})
+    local settings = CS.table()
     local keep_local_settings = settings.override_keep_local_settings == true
 
     if keep_local_settings then
@@ -409,7 +410,7 @@ function ManualSync:doSyncCurrentBookMerge(file, metadata_file)
     -- Close current book if open
     if is_currently_open then
         self.auto_sync:setSkipUpload(true)
-        G_reader_settings:saveSetting("cloudlibrary_skip_auto_download", true)
+        CS.set("skip_auto_download", true)
         current_ui:saveSettings()
         current_ui.tearing_down = true
         current_ui:onClose()
@@ -860,7 +861,7 @@ function ManualSync:writeSingleLog(book, is_upload, is_merge, success, error_rea
     
     utils.write_log(log_path, content)
     
-    local settings = G_reader_settings:readSetting("cloud_library_plugin", {})
+    local settings = CS.table()
     if settings.sync_log_enabled then
         pcall(function()
             local sync_log = dofile(_plugin_dir .. "sync_log.lua")
@@ -942,7 +943,7 @@ function ManualSync:writeBatchLog(results, is_upload, is_merge)
     
     utils.write_log(log_path, content)
     
-    local settings = G_reader_settings:readSetting("cloud_library_plugin", {})
+    local settings = CS.table()
     if settings.sync_log_enabled then
         pcall(function()
             local sync_log = dofile(_plugin_dir .. "sync_log.lua")
@@ -961,7 +962,7 @@ end
 
 function ManualSync:updateLastSync(descriptor)
     self.settings.last_sync = os.date("%Y-%m-%d %H:%M:%S") .. " (" .. descriptor .. ")"
-    G_reader_settings:saveSetting(self.plugin.plugin_id, self.settings)
+    CS.save(self.settings)
 end
 
 return ManualSync

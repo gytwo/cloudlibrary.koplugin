@@ -17,6 +17,7 @@ else
 end
 
 local logger = require("logger")
+local CS = dofile(_plugin_dir .. "settings.lua")
 local UIManager = require("ui/uimanager")
 local Notification = require("ui/widget/notification")
 local lfs = require("libs/libkoreader-lfs")
@@ -284,7 +285,7 @@ end
 
 function AutoSync:updateLastSync(descriptor)
     self.settings.last_sync = os.date("%Y-%m-%d %H:%M:%S") .. " (" .. descriptor .. ")"
-    G_reader_settings:saveSetting(self.plugin.plugin_id, self.settings)
+    CS.save(self.settings)
 end
 
 function AutoSync:writeLog(book, source_desc, is_upload, success, error_reason, download_mode, solution)
@@ -326,7 +327,7 @@ function AutoSync:writeLog(book, source_desc, is_upload, success, error_reason, 
     
     utils.write_log(log_path, content)
     
-    local settings = G_reader_settings:readSetting("cloud_library_plugin", {})
+    local settings = CS.table()
     if settings.sync_log_enabled then
         pcall(function()
             local sync_log = dofile(_plugin_dir .. "sync_log.lua")

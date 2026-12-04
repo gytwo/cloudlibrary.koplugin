@@ -20,6 +20,7 @@ local logger = require("logger")
 local lfs = require("libs/libkoreader-lfs")
 local DataStorage = require("datastorage")
 local NetworkMgr = require("ui/network/manager")
+local CS = dofile(_plugin_dir .. "settings.lua")
 local UIManager = require("ui/uimanager")
 local Notification = require("ui/widget/notification")
 local _ = require("gettext")
@@ -35,7 +36,7 @@ local sync_timer = nil
 
 local function get_server()
     local json = require("json")
-    local server_json = G_reader_settings:readSetting("cloud_server_object")
+    local server_json = CS.get("server")
     if not server_json then
         return nil
     end
